@@ -27,6 +27,10 @@ func (d *QkTest) request(method, pathname string, callback base.ReqCallback, out
 		"Cookie":  d.currentCookie(),
 		"Accept":  "application/json, text/plain, */*",
 		"Referer": d.conf.referer,
+		// 关键：API 请求必须带夸克客户端 UA。夸克对 /file/download 按 UA 区分策略，
+		// 浏览器/未知 UA 会触发非会员单文件大小限制（code 23018 download file size limit），
+		// 客户端 UA 则正常下发直链。须与直链拉流时的 UA 保持一致。
+		"User-Agent": d.conf.ua,
 	})
 	req.SetQueryParam("pr", d.conf.pr)
 	req.SetQueryParam("fr", "pc")
