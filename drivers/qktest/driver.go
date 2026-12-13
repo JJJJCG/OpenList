@@ -45,9 +45,9 @@ func (d *QkTest) GetAddition() driver.Additional {
 
 func (d *QkTest) Init(ctx context.Context) error {
 	d.mu.Lock()
-	if d.cookie == "" {
-		d.cookie = strings.TrimSpace(d.Addition.Cookie)
-	}
+	// UpdateStorage 会复用驱动实例。每次初始化都要使用本次保存的 Cookie。
+	d.cookie = strings.TrimSpace(d.Addition.Cookie)
+	d.lastCookieChanged = false
 	empty := d.cookie == ""
 	d.mu.Unlock()
 	if empty {
