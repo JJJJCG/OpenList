@@ -233,6 +233,13 @@ PrepareBuildDockerMusl() {
   done
 }
 
+# Compile only the platforms selected by the Docker workflow. Keep all targets
+# when running without RELEASE_PLATFORMS.
+DockerPlatformEnabled() {
+  local platform="${1/-/\/}"
+  [[ -z "${RELEASE_PLATFORMS:-}" || ",$RELEASE_PLATFORMS," == *",$platform,"* ]]
+}
+
 BuildDockerMultiplatform() {
   go mod download
 
@@ -246,6 +253,7 @@ BuildDockerMultiplatform() {
   CGO_ARGS=(x86_64-linux-musl-gcc aarch64-linux-musl-gcc i486-linux-musl-gcc riscv64-linux-musl-gcc powerpc64le-linux-musl-gcc loongarch64-linux-musl-gcc) ## Disable s390x-linux-musl-gcc builds
   for i in "${!OS_ARCHES[@]}"; do
     os_arch=${OS_ARCHES[$i]}
+    DockerPlatformEnabled "$os_arch" || continue
     cgo_cc=${CGO_ARGS[$i]}
     os=${os_arch%%-*}
     arch=${os_arch##*-}
@@ -265,6 +273,7 @@ BuildDockerMultiplatform() {
   export GOARCH=arm
   for i in "${!DOCKER_ARM_ARCHES[@]}"; do
     docker_arch=${DOCKER_ARM_ARCHES[$i]}
+    DockerPlatformEnabled "$docker_arch" || continue
     cgo_cc=${CGO_ARGS[$i]}
     export GOARM=${GO_ARM[$i]}
     export CC=${cgo_cc}
